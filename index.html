@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete guide to integrating Claude with Gemini for free on Windows Terminal. Step-by-step instructions with code examples.">
+    <title>Claude with Gemini Integration Guide | Free Setup for Windows</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Core Colors */
+            --bg-dark: #030014;
+            --bg-card: rgba(20, 20, 40, 0.6);
+            --bg-card-hover: rgba(30, 30, 60, 0.8);
+            
+            /* Borders & Glass */
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            
+            /* Text Colors */
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-accent: #38bdf8;
+            
+            /* Gradients */
+            --primary-gradient: linear-gradient(135deg, #FF3366 0%, #BA265D 100%);
+            --secondary-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --mesh-gradient: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            
+            /* Status */
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --success-text: #34d399;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+            --warning-text: #fbbf24;
+            --info-bg: rgba(59, 130, 246, 0.1);
+            --info-text: #60a5fa;
+
+            /* Spacing & Radius */
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(76, 29, 149, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(219, 39, 119, 0.15), transparent 25%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Background Mesh */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: var(--bg-dark);
+            overflow: hidden;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, transparent 0%, var(--bg-dark) 70%),
+                        conic-gradient(from 0deg at 50% 50%, rgba(76, 29, 149, 0.1) 0deg, rgba(219, 39, 119, 0.1) 120deg, rgba(59, 130, 246, 0.1) 240deg, rgba(76, 29, 149, 0.1) 360deg);
+            animation: rotateBg 60s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes rotateBg {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 0;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        header.scrolled {
+            padding: 1rem 0;
+            background: rgba(3, 0, 20, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.75rem 1.5rem;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 10rem 2rem 6rem;
+            text-align: center;
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        /* Container & Sections */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        section {
+            margin-bottom: 6rem;
+        }
+
+        section h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        section h2::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 32px;
+            background: var(--secondary-gradient);
+            border-radius: 4px;
+        }
+
+        /* Cards */
+        .prerequisites {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .prereq-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prereq-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            transform: translateX(-100%);
+            transition: 0.6s;
+        }
+
+        .prereq-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            background: var(--bg-card-hover);
+        }
+
+        .prereq-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .prereq-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Steps */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .step {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .step:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: var(--bg-card-hover);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 60px;
+            height: 60px;
+            background: #1e1e2e;
+            border: 2px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            padding-left: 1rem;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #0d0d16;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin: 1.5rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .code-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .code-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .code-label::before {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 15px 0 0 #fbbf24, 30px 0 0 #22c55e;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            margin: 1.5rem 0;
+            display: flex;
+            gap: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-warning {
+            background: var(--warning-bg);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: var(--warning-text);
+        }
+
+        .alert-info {
+            background: var(--info-bg);
+            border-color: rgba(59, 130, 246, 0.2);
+            color: var(--info-text);
+        }
+
+        .alert-success {
+            background: var(--success-bg);
+            border-color: rgba(16, 185, 129, 0.2);
+            color: var(--success-text);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 4rem 2rem;
+            text-align: center;
+            background: rgba(3, 0, 20, 0.5);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Scroll Top */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .scroll-top:hover {
+            background: var(--text-primary);
+            color: var(--bg-dark);
+            transform: translateY(-5px);
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; } /* Simplified for mobile */
+            .step { padding: 1.5rem; }
+            .step-number { position: relative; top: 0; left: 0; margin-bottom: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+
+    <header id="header">
+        <nav>
+            <div class="logo">Claude × Gemini</div>
+            <ul class="nav-links">
+                <li><a href="#intro">Introduction</a></li>
+                <li><a href="#prerequisites">Prerequisites</a></li>
+                <li><a href="#steps">Installation</a></li>
+                <li><a href="#troubleshooting">Troubleshooting</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Integrate Claude with Gemini</h1>
+        <p>A comprehensive guide for Windows Terminal users to set up Claude with Gemini integration — completely free!</p>
+        <span class="hero-badge">✨ Step-by-Step Guide • 100% Free • Windows Terminal</span>
+    </section>
+
+    <div class="container">
+        <section id="intro">
+            <h2>Introduction</h2>
+            <p>This guide will walk you through the complete process of integrating Claude with Gemini on Windows. By following these steps, you'll be able to use Claude's powerful AI capabilities with Gemini's advanced features, all for free.</p>
+        </section>
+
+        <section id="prerequisites">
+            <h2>Prerequisites</h2>
+            <div class="prerequisites">
+                <div class="prereq-card">
+                    <h3>🖥️ Windows OS</h3>
+                    <p>Windows 10 or later with Windows Terminal installed</p>
+                </div>
+                <div class="prereq-card">
+                    <h3>🔑 Gemini API Key</h3>
+                    <p>Free API key from Google AI Studio</p>
+                </div>
+                <div class="prereq-card">
+                    <h3>⚡ Node.js</h3>
+                    <p>Version 18 or higher required</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="steps">
+            <h2>Installation Steps</h2>
+            <div class="steps">
+                <!-- Step 1 -->
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Node.js Install</h3>
+                    <p class="step-description">Download from: <a href="https://nodejs.org" target="_blank" style="color: #3b82f6; text-decoration: underline;">nodejs.org</a></p>
+                    <p class="step-description">Install karo</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Verify Node</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'node --version')">Copy</button>
+                        </div>
+                        <pre><code>node --version</code></pre>
+                    </div>
+                    <p class="step-description">(v18 ya usse upar hona chahiye)</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Install Tools</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'npm install -g @anthropic-ai/claude-code @musistudio/claude-code-router')">Copy</button>
+                        </div>
+                        <pre><code>npm install -g @anthropic-ai/claude-code @musistudio/claude-code-router</code></pre>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Create Directories</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'mkdir &quot;%USERPROFILE%\\.claude-code-router&quot; && mkdir &quot;%USERPROFILE%\\.claude&quot;')">Copy</button>
+                        </div>
+                        <pre><code>mkdir "%USERPROFILE%\.claude-code-router"
+mkdir "%USERPROFILE%\.claude"</code></pre>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <h3>Create Config File (Apni Gemini API key dalo)</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, `(
+echo {
+echo   &quot;LOG&quot;: true,
+echo   &quot;LOG_LEVEL&quot;: &quot;info&quot;,
+echo   &quot;HOST&quot;: &quot;127.0.0.1&quot;,
+echo   &quot;PORT&quot;: 3456,
+echo   &quot;API_TIMEOUT_MS&quot;: 600000,
+echo   &quot;Providers&quot;: [
+echo     {
+echo       &quot;name&quot;: &quot;gemini&quot;,
+echo       &quot;api_base_url&quot;: &quot;https://generativelanguage.googleapis.com/v1beta/models/&quot;,
+echo       &quot;api_key&quot;: &quot;YOUR_GEMINI_API_KEY_HERE&quot;,
+echo       &quot;models&quot;: [
+echo         &quot;gemini-2.5-flash&quot;,
+echo         &quot;gemini-2.0-flash&quot;
+echo       ],
+echo       &quot;transformer&quot;: {
+echo         &quot;use&quot;: [&quot;gemini&quot;]
+echo       }
+echo     }
+echo   ],
+echo   &quot;Router&quot;: {
+echo     &quot;default&quot;: &quot;gemini,gemini-2.5-flash&quot;,
+echo     &quot;background&quot;: &quot;gemini,gemini-2.5-flash&quot;,
+echo     &quot;think&quot;: &quot;gemini,gemini-2.5-flash&quot;,
+echo     &quot;longContext&quot;: &quot;gemini,gemini-2.5-flash&quot;,
+echo     &quot;longContextThreshold&quot;: 60000
+echo   }
+echo }
+) > &quot;%USERPROFILE%\\.claude-code-router\\config.json&quot;`)">Copy</button>
+                        </div>
+                        <pre><code>(
+echo {
+echo   "LOG": true,
+echo   "LOG_LEVEL": "info",
+echo   "HOST": "127.0.0.1",
+echo   "PORT": 3456,
+echo   "API_TIMEOUT_MS": 600000,
+echo   "Providers": [
+echo     {
+echo       "name": "gemini",
+echo       "api_base_url": "https://generativelanguage.googleapis.com/v1beta/models/",
+echo       "api_key": "YOUR_GEMINI_API_KEY_HERE",
+echo       "models": [
+echo         "gemini-2.5-flash",
+echo         "gemini-2.0-flash"
+echo       ],
+echo       "transformer": {
+echo         "use": ["gemini"]
+echo       }
+echo     }
+echo   ],
+echo   "Router": {
+echo     "default": "gemini,gemini-2.5-flash",
+echo     "background": "gemini,gemini-2.5-flash",
+echo     "think": "gemini,gemini-2.5-flash",
+echo     "longContext": "gemini,gemini-2.5-flash",
+echo     "longContextThreshold": 60000
+echo   }
+echo }
+) > "%USERPROFILE%\.claude-code-router\config.json"</code></pre>
+                    </div>
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">⚠️</span>
+                        <div class="alert-content">
+                            <strong>NOTE:</strong> <code>YOUR_GEMINI_API_KEY_HERE</code> ko apni actual API key se replace karo!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <h3>Verify Config</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'type &quot;%USERPROFILE%\\.claude-code-router\\config.json&quot;')">Copy</button>
+                        </div>
+                        <pre><code>type "%USERPROFILE%\.claude-code-router\config.json"</code></pre>
+                    </div>
+                    <p class="step-description">(Check karo ki tumhari API key sahi likhi hai)</p>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="step">
+                    <div class="step-number">7</div>
+                    <h3>Start Router (Terminal 1)</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'ccr start')">Copy</button>
+                        </div>
+                        <pre><code>ccr start</code></pre>
+                    </div>
+                    <p class="step-description">(Warning ignore karo - router chal jayega)</p>
+                </div>
+
+                <!-- Step 8 -->
+                <div class="step">
+                    <div class="step-number">8</div>
+                    <h3>Start Claude (Terminal 2 - Nayi window)</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">cmd</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'ccr code')">Copy</button>
+                        </div>
+                        <pre><code>ccr code</code></pre>
+                    </div>
+                    <p class="step-description">(Trust prompt mein <code>1</code> type karo aur Enter)</p>
+                </div>
+
+                <!-- Step 9 -->
+                <div class="step">
+                    <div class="step-number">9</div>
+                    <h3>Test!</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-label">Claude</span>
+                            <button class="copy-btn" onclick="copyCode(this, 'hi')">Copy</button>
+                        </div>
+                        <pre><code>hi</code></pre>
+                    </div>
+                    <p class="step-description">Claude reply karega! 🎉</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="troubleshooting">
+            <h2>Troubleshooting</h2>
+            <div class="alert alert-warning">
+                <span class="alert-icon">🔧</span>
+                <div class="alert-content">
+                    <strong>Router Not Starting</strong>
+                    If the router fails to start, make sure port 3000 is not being used by another application. You can change the port in your config.json file.
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <span class="alert-icon">🔧</span>
+                <div class="alert-content">
+                    <strong>API Key Issues</strong>
+                    If you get authentication errors, verify that your Gemini API key is correct and has not expired. You can regenerate it from Google AI Studio.
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <span class="alert-icon">🔧</span>
+                <div class="alert-content">
+                    <strong>Connection Errors</strong>
+                    Make sure both terminal windows are running (router and Claude Code). The router must be started before Claude Code.
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <span class="alert-icon">💡</span>
+                <div class="alert-content">
+                    <strong>Need More Help?</strong>
+                    Check the official documentation for Claude Code and Claude Code Router on npm for additional troubleshooting steps and advanced configuration options.
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>Built with ❤️ for the AI community</p>
+        <div class="footer-links">
+            <a href="https://nodejs.org" target="_blank">Node.js</a>
+            <a href="https://aistudio.google.com" target="_blank">Google AI Studio</a>
+            <a href="https://www.anthropic.com" target="_blank">Anthropic</a>
+        </div>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">© 2024 Claude × Gemini Integration Guide</p>
+    </footer>
+
+    <button class="scroll-top" id="scrollTop" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // Header scroll effect
+        const header = document.getElementById('header');
+        const scrollTopBtn = document.getElementById('scrollTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+                scrollTopBtn.classList.add('visible');
+            } else {
+                header.classList.remove('scrolled');
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offsetTop = target.offsetTop - 100;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Scroll to top function
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Copy code function
+        function copyCode(button, code) {
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                button.textContent = 'Failed';
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                }, 2000);
+            });
+        }
+
+        // Intersection Observer for step animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.step').forEach(step => {
+            observer.observe(step);
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                scrollToTop();
+            }
+        });
+
+        // Console welcome message
+        console.log('%c🚀 Claude × Gemini Integration Guide', 'font-size: 20px; font-weight: bold; color: #667eea;');
+        console.log('%cWelcome! Follow the steps above to integrate Claude with Gemini.', 'font-size: 14px; color: #b4b4c5;');
+    </script>
+</body>
+</html>
